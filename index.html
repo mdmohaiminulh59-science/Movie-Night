@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movie Night — Stream. Upload. Discover.</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080a0f;
+  --bg2: #0d1117;
+  --bg3: #141922;
+  --surface: #1a2233;
+  --surface2: #1f2d42;
+  --border: rgba(255,255,255,0.07);
+  --accent: #e8b84b;
+  --accent2: #f0c96a;
+  --accent-dim: rgba(232,184,75,0.15);
+  --red: #e84b4b;
+  --blue: #4b8fe8;
+  --green: #4be884;
+  --text: #e8eaf0;
+  --text2: #8a95a8;
+  --text3: #5a6478;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --glow: 0 0 40px rgba(232,184,75,0.15);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+/* ─── NOISE OVERLAY ─── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.4;
+}
+
+/* ─── NAVBAR ─── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: linear-gradient(to bottom, rgba(8,10,15,0.98) 0%, rgba(8,10,15,0.85) 100%);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.nav-logo-icon {
+  width: 36px; height: 36px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.nav-logo-text {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  letter-spacing: 2px;
+  color: var(--text);
+}
+
+.nav-logo-text span { color: var(--accent); }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+}
+
+.nav-links a {
+  color: var(--text2);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 6px;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.nav-links a:hover, .nav-links a.active {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.nav-search {
+  flex: 1;
+  max-width: 320px;
+  position: relative;
+}
+
+.nav-search input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 16px 8px 38px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.nav-search input:focus { border-color: var(--accent); }
+.nav-search input::placeholder { color: var(--text3); }
+
+.nav-search-icon {
+  position: absolute;
+  left: 12px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text3);
+  font-size: 14px;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: var(--surface); color: var(--text); }
+
+.btn-primary {
+  background: var(--accent);
+  color: #000;
+}
+.btn-primary:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 4px 20px rgba(232,184,75,0.4); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+.btn-outline:hover { background: var(--accent-dim); }
+
+.avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: #000;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ─── MAIN ─── */
+main {
+  padding-top: 68px;
+  min-height: 100vh;
+}
+
+/* ─── HERO ─── */
+.hero {
+  position: relative;
+  height: calc(100vh - 68px);
+  min-height: 580px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 60px 60px;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #0a1628 0%, #0d0f1a 40%, #14080a 100%);
+}
+
+.hero-bg-poster {
+  position: absolute;
+  inset: 0;
+  background-image: url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1600&q=80');
+  background-size: cover;
+  background-position: center top;
+  opacity: 0.25;
+}
+
+.hero-bg-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    rgba(8,10,15,0.97) 0%,
+    rgba(8,10,15,0.7) 50%,
+    rgba(8,10,15,0.2) 100%
+  ),
+  linear-gradient(
+    to top,
+    rgba(8,10,15,1) 0%,
+    rgba(8,10,15,0.4) 40%,
+    rgba(8,10,15,0) 70%
+  );
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 600px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(232,184,75,0.12);
+  border: 1px solid rgba(232,184,75,0.3);
+  border-radius: 100px;
+  padding: 4px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(52px, 7vw, 88px);
+  line-height: 0.95;
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+  text-shadow: 0 4px 40px rgba(0,0,0,0.8);
+}
+
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.hero-rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.hero-year, .hero-duration, .hero-genre {
+  color: var(--text2);
+  font-size: 13px;
+}
+
+.hero-dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--text3);
+}
+
+.hero-desc {
+  color: var(--text2);
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 28px;
+  max-width: 480px;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-play {
+  background: var(--accent);
+  color: #000;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 12px 28px;
+  border-radius: 10px;
+}
+.btn-play:hover { background: var(--accent2); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(232,184,75,0.5); }
+
+.btn-trailer {
+  background: rgba(255,255,255,0.08);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 12px 24px;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+}
+.btn-trailer:hover { background: rgba(255,255,255,0.14); }
+
+.btn-save {
+  width: 46px; height: 46px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text2);
+  font-size: 18px;
+}
+.btn-save:hover { background: rgba(255,255,255,0.12); color: var(--accent); }
+
+.hero-scroll-hint {
+  position: absolute;
+  right: 60px;
+  bottom: 60px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text3);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.scroll-line {
+  width: 1px; height: 60px;
+  background: linear-gradient(to bottom, transparent, var(--accent), transparent);
+  animation: scrollLine 2s ease-in-out infinite;
+}
+
+@keyframes scrollLine {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.8); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+/* ─── SECTION ─── */
+section {
+  padding: 50px 40px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 2px;
+}
+
+.section-title span { color: var(--accent); }
+
+.section-link {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: gap 0.2s;
+}
+.section-link:hover { gap: 8px; }
+
+/* ─── CARDS ROW ─── */
+.cards-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.25s, box-shadow 0.25s;
+  border: 1px solid var(--border);
+  position: relative;
+}
+
+.card:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 0 1px rgba(232,184,75,0.2);
+  z-index: 10;
+}
+
+.card-thumb {
+  width: 100%;
+  aspect-ratio: 2/3;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg3);
+}
+
+.card-thumb img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+
+.card:hover .card-thumb img { transform: scale(1.06); }
+
+.card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(8,10,15,0.95) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 16px;
+  gap: 8px;
+}
+
+.card:hover .card-overlay { opacity: 1; }
+
+.card-play-btn {
+  width: 44px; height: 44px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #000;
+  font-size: 16px;
+  align-self: center;
+  margin-bottom: 8px;
+  transition: transform 0.2s;
+}
+.card:hover .card-play-btn { transform: scale(1.1); }
+
+.card-actions-overlay {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.card-action-mini {
+  flex: 1;
+  padding: 6px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.2s;
+}
+.card-action-mini:hover { background: rgba(255,255,255,0.2); }
+
+.card-badge {
+  position: absolute;
+  top: 10px; left: 10px;
+  background: var(--accent);
+  color: #000;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.card-badge.new { background: var(--green); }
+.card-badge.hd { background: var(--blue); color: #fff; }
+
+.card-info {
+  padding: 12px 14px 14px;
+}
+
+.card-title {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-sub {
+  font-size: 12px;
+  color: var(--text3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.card-rating {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ─── FEATURED ROW (wide cards) ─── */
+.featured-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.featured-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.25s, box-shadow 0.25s;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.featured-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(232,184,75,0.15);
+}
+
+.featured-thumb {
+  width: 100%;
+  aspect-ratio: 16/9;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg3);
+}
+
+.featured-thumb img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+
+.featured-card:hover .featured-thumb img { transform: scale(1.04); }
+
+.featured-thumb-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(8,10,15,0.8) 0%, transparent 60%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.featured-card:hover .featured-thumb-overlay { opacity: 1; }
+
+.play-circle {
+  width: 56px; height: 56px;
+  border: 2px solid rgba(255,255,255,0.8);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: #fff;
+  backdrop-filter: blur(4px);
+  background: rgba(0,0,0,0.3);
+  transition: transform 0.2s, background 0.2s;
+}
+.featured-card:hover .play-circle { transform: scale(1.1); background: var(--accent); color: #000; border-color: var(--accent); }
+
+.featured-info {
+  padding: 16px 18px 18px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.featured-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+
+.featured-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text3);
+  flex-wrap: wrap;
+}
+
+.featured-desc {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.6;
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.featured-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.uploader-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text3);
+}
+
+.uploader-avatar {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #000;
+}
+
+/* ─── CATEGORIES ─── */
+.categories {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cat-chip {
+  padding: 8px 18px;
+  border-radius: 100px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.cat-chip:hover, .cat-chip.active {
+  background: var(--accent-dim);
+  border-color: rgba(232,184,75,0.4);
+  color: var(--accent);
+}
+
+/* ─── UPLOAD ZONE ─── */
+.upload-section {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.upload-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+@media (max-width: 860px) { .upload-inner { grid-template-columns: 1fr; } }
+
+.upload-zone {
+  border: 2px dashed rgba(232,184,75,0.25);
+  border-radius: var(--radius);
+  background: rgba(232,184,75,0.03);
+  padding: 48px 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: rgba(232,184,75,0.6);
+  background: rgba(232,184,75,0.07);
+}
+
+.upload-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.upload-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+}
+
+.upload-desc {
+  color: var(--text3);
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.upload-formats {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+  background: var(--surface);
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+}
+
+.upload-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+}
+
+.form-input, .form-select, .form-textarea {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: rgba(232,184,75,0.5);
+  background: var(--surface2);
+}
+
+.form-textarea { resize: vertical; min-height: 90px; }
+.form-select option { background: var(--surface); }
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* ─── STATS BAR ─── */
+.stats-bar {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 24px 32px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  border: 1px solid var(--border);
+  margin: 0 40px;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px;
+  letter-spacing: 1px;
+  color: var(--accent);
+  display: block;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ─── TRENDING ─── */
+.trending-row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.trending-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.trending-item:hover {
+  border-color: rgba(232,184,75,0.2);
+  background: var(--surface2);
+  transform: translateX(4px);
+}
+
+.trending-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  color: var(--text3);
+  width: 36px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.trending-item:nth-child(1) .trending-num { color: var(--accent); }
+.trending-item:nth-child(2) .trending-num { color: var(--text2); }
+.trending-item:nth-child(3) .trending-num { color: #c0853e; }
+
+.trending-thumb {
+  width: 60px; height: 80px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--bg3);
+}
+
+.trending-thumb img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+
+.trending-info { flex: 1; min-width: 0; }
+.trending-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trending-sub { font-size: 12px; color: var(--text3); }
+
+.trending-views {
+  font-size: 12px;
+  color: var(--text3);
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* ─── MODAL ─── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(8px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: translateY(20px);
+  transition: transform 0.3s;
+}
+
+.modal-overlay.open .modal { transform: translateY(0); }
+
+.modal-header {
+  padding: 24px 28px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  letter-spacing: 1.5px;
+}
+
+.modal-close {
+  width: 32px; height: 32px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: none;
+  color: var(--text2);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  transition: all 0.2s;
+}
+.modal-close:hover { background: var(--surface2); color: var(--text); }
+
+.modal-body { padding: 24px 28px 28px; }
+
+.modal-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 24px;
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.modal-tab {
+  flex: 1;
+  padding: 8px;
+  text-align: center;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text3);
+  transition: all 0.2s;
+  border: none;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.modal-tab.active {
+  background: var(--bg2);
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+/* ─── VIDEO PLAYER MODAL ─── */
+.player-modal {
+  max-width: 900px;
+}
+
+.player-video {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #000;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.player-placeholder {
+  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: linear-gradient(135deg, #0d1117, #141922);
+}
+
+.player-play-btn {
+  width: 72px; height: 72px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+  color: #000;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.player-play-btn:hover { transform: scale(1.08); box-shadow: 0 8px 30px rgba(232,184,75,0.5); }
+
+.player-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.player-progress {
+  flex: 1;
+  height: 4px;
+  background: var(--surface2);
+  border-radius: 2px;
+  cursor: pointer;
+  position: relative;
+}
+
+.player-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  width: 35%;
+  position: relative;
+}
+
+.player-progress-fill::after {
+  content: '';
+  position: absolute;
+  right: -6px; top: 50%;
+  transform: translateY(-50%);
+  width: 12px; height: 12px;
+  background: var(--accent);
+  border-radius: 50%;
+  border: 2px solid var(--bg2);
+}
+
+.player-ctrl-btn {
+  background: none;
+  border: none;
+  color: var(--text2);
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px;
+  transition: color 0.2s;
+}
+.player-ctrl-btn:hover { color: var(--text); }
+
+/* ─── FIREWALL / SECURITY ─── */
+.security-banner {
+  background: linear-gradient(135deg, rgba(75,142,232,0.08), rgba(75,232,132,0.05));
+  border: 1px solid rgba(75,142,232,0.2);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text2);
+  margin: 0 40px 24px;
+}
+
+.security-icon { font-size: 20px; }
+
+.security-dots {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.security-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+.security-dot:nth-child(1) { background: var(--green); animation-delay: 0s; }
+.security-dot:nth-child(2) { background: var(--accent); animation-delay: 0.3s; }
+.security-dot:nth-child(3) { background: var(--blue); animation-delay: 0.6s; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 0.4; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* ─── NOTIFICATION TOAST ─── */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  z-index: 3000;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-width: 340px;
+}
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.toast-icon { font-size: 20px; }
+.toast-text { font-size: 14px; flex: 1; }
+.toast-close { color: var(--text3); cursor: pointer; font-size: 16px; }
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 60px 40px 30px;
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 40px;
+}
+
+@media (max-width: 860px) { .footer-top { grid-template-columns: 1fr 1fr; } }
+
+.footer-brand .nav-logo { margin-bottom: 16px; display: flex; }
+.footer-brand p { color: var(--text3); font-size: 13px; line-height: 1.7; max-width: 280px; }
+
+.footer-col-title {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 16px;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+}
+
+.footer-links a {
+  color: var(--text3);
+  text-decoration: none;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--accent); }
+
+.footer-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.footer-bottom p {
+  color: var(--text3);
+  font-size: 12px;
+}
+
+.footer-socials {
+  display: flex;
+  gap: 10px;
+}
+
+.social-btn {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  color: var(--text3);
+  font-size: 14px;
+  transition: all 0.2s;
+}
+.social-btn:hover { background: var(--accent-dim); border-color: rgba(232,184,75,0.3); color: var(--accent); }
+
+/* ─── USER PANEL (SIDEBAR) ─── */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.sidebar-overlay.open { opacity: 1; pointer-events: all; }
+
+.sidebar {
+  position: fixed;
+  top: 0; right: 0;
+  width: 320px;
+  height: 100%;
+  background: var(--bg2);
+  border-left: 1px solid var(--border);
+  z-index: 1600;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar.open { transform: translateX(0); }
+
+.sidebar-header {
+  padding: 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sidebar-avatar {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+  color: #000;
+}
+
+.sidebar-name { font-weight: 600; font-size: 15px; }
+.sidebar-role { font-size: 12px; color: var(--accent); font-weight: 500; }
+
+.sidebar-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 24px;
+}
+
+.sidebar-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text2);
+  transition: all 0.2s;
+}
+.sidebar-menu-item:hover { background: var(--surface); color: var(--text); }
+.sidebar-menu-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+.sidebar-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text3);
+  padding: 0 14px;
+  margin: 16px 0 8px;
+}
+
+/* ─── PROGRESS BAR ─── */
+.upload-progress {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.upload-progress.visible { display: flex; }
+
+.progress-bar {
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(to right, var(--accent), var(--accent2));
+  border-radius: 3px;
+  width: 0%;
+  transition: width 0.3s;
+}
+
+.progress-label {
+  font-size: 12px;
+  color: var(--text3);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  nav { padding: 0 20px; }
+  .nav-links { display: none; }
+  .hero { padding: 30px 24px; }
+  section { padding: 40px 20px; }
+  .stats-bar { grid-template-columns: repeat(2, 1fr); margin: 0 20px; }
+  .security-banner { margin: 0 20px 24px; }
+  .cards-row { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  footer { padding: 40px 20px 24px; }
+  .footer-top { grid-template-columns: 1fr; }
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-up { animation: fadeInUp 0.6s ease forwards; }
+.fade-up-1 { animation-delay: 0.1s; opacity: 0; }
+.fade-up-2 { animation-delay: 0.2s; opacity: 0; }
+.fade-up-3 { animation-delay: 0.3s; opacity: 0; }
+.fade-up-4 { animation-delay: 0.4s; opacity: 0; }
+
+/* ─── LIVE BADGE ─── */
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--red);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.live-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* ─── TAB CONTENT ─── */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ─── DROPDOWN ─── */
+.dropdown {
+  position: relative;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  min-width: 180px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  z-index: 100;
+  display: none;
+}
+
+.dropdown.open .dropdown-menu { display: block; }
+
+.dropdown-item {
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.15s;
+}
+.dropdown-item:hover { background: var(--surface); color: var(--text); }
+.dropdown-item.danger { color: var(--red); }
+.dropdown-item.danger:hover { background: rgba(232,75,75,0.1); }
+
+.hr { border: none; border-top: 1px solid var(--border); margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<!-- ─── NAVBAR ─── -->
+<nav>
+  <a class="nav-logo" onclick="showPage('home')">
+    <div class="nav-logo-icon">🎬</div>
+    <span class="nav-logo-text">Movie<span>Night</span></span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a class="active" onclick="showPage('home');setActive(this)">Home</a></li>
+    <li><a onclick="showPage('movies');setActive(this)">Movies</a></li>
+    <li><a onclick="showPage('series');setActive(this)">TV Series</a></li>
+    <li><a onclick="showPage('trailers');setActive(this)">Trailers</a></li>
+    <li><a onclick="showPage('community');setActive(this)">Community</a></li>
+  </ul>
+
+  <div class="nav-search">
+    <span class="nav-search-icon">🔍</span>
+    <input type="text" placeholder="Search movies, series, genres..." oninput="handleSearch(this.value)" />
+  </div>
+
+  <div class="nav-right">
+    <button class="btn btn-outline" onclick="openUploadModal()">⬆ Upload</button>
+    <div class="dropdown" id="userDropdown">
+      <div class="avatar" onclick="toggleDropdown()">MN</div>
+      <div class="dropdown-menu">
+        <div class="dropdown-item" onclick="openSidebar()">👤 My Profile</div>
+        <div class="dropdown-item" onclick="openSidebar()">🎬 My Uploads</div>
+        <div class="dropdown-item" onclick="openSidebar()">❤️ Watchlist</div>
+        <div class="dropdown-item" onclick="openSidebar()">📥 Downloads</div>
+        <div class="hr"></div>
+        <div class="dropdown-item" onclick="openModal('settingsModal')">⚙️ Settings</div>
+        <div class="dropdown-item danger">🚪 Sign Out</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ─── MAIN ─── -->
+<main id="mainContent">
+
+<!-- ═══ HOME PAGE ═══ -->
+<div id="page-home">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-bg-poster"></div>
+  <div class="hero-bg-gradient"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge fade-up fade-up-1">🔥 Featured Tonight</div>
+    <h1 class="hero-title fade-up fade-up-2">DUNE<br>PART TWO</h1>
+    <div class="hero-meta fade-up fade-up-3">
+      <span class="hero-rating">⭐ 8.8</span>
+      <span class="hero-dot"></span>
+      <span class="hero-year">2024</span>
+      <span class="hero-dot"></span>
+      <span class="hero-duration">2h 46m</span>
+      <span class="hero-dot"></span>
+      <span class="hero-genre">Sci-Fi · Adventure</span>
+      <span class="live-badge"><span class="live-dot"></span>HD</span>
+    </div>
+    <p class="hero-desc fade-up fade-up-3">
+      Paul Atreides unites with Chani and the Fremen while on a path of revenge against the conspirators who destroyed his family. He faces a choice between the love of his life and the fate of the known universe.
+    </p>
+    <div class="hero-actions fade-up fade-up-4">
+      <button class="btn btn-play" onclick="openPlayer('Dune: Part Two')">▶ Play Now</button>
+      <button class="btn btn-trailer" onclick="openPlayer('Dune: Part Two — Trailer')">🎞 Trailer</button>
+      <div class="btn-save" title="Add to Watchlist" onclick="addToWatchlist(this)">🔖</div>
+    </div>
+  </div>
+
+  <div class="hero-scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<!-- SECURITY BANNER -->
+<div class="security-banner">
+  <span class="security-icon">🛡️</span>
+  <div>
+    <strong>Secure Platform</strong> — All uploads are scanned for malware. Content is encrypted with AES-256. Your data never leaves our protected servers.
+  </div>
+  <div class="security-dots">
+    <div class="security-dot"></div>
+    <div class="security-dot"></div>
+    <div class="security-dot"></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <span class="stat-num" id="stat1">0</span>
+    <span class="stat-label">Movies Available</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" id="stat2">0</span>
+    <span class="stat-label">Active Members</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" id="stat3">0</span>
+    <span class="stat-label">Daily Streams</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" id="stat4">0</span>
+    <span class="stat-label">TB Content</span>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section>
+  <div class="section-header">
+    <h2 class="section-title">Browse by <span>Genre</span></h2>
+  </div>
+  <div class="categories">
+    <div class="cat-chip active" onclick="filterGenre(this,'All')">All</div>
+    <div class="cat-chip" onclick="filterGenre(this,'Action')">💥 Action</div>
+    <div class="cat-chip" onclick="filterGenre(this,'Drama')">🎭 Drama</div>
+    <div class="cat-chip" onclick="filterGenre(this,'Sci-Fi')">🚀 Sci-Fi</div>
+    <div class="cat-chip" onclick="filterGenre(this,'Horror')">👻 Horror</div>
+    <div class="cat-chip" onclick="filterGenre(this,'Comedy')">😂 Comedy</div>
+    <div class="cat-chip" onclick="filterGenre(this,'Thriller')">🔪 Thriller</div>
+    <div class="cat-chip" onclick="filterGenre(this,'Romance')">❤️ Romance</div>
+    <div class="cat-chip" onclick="filterGenre(this,'Animation')">🎨 Animation</div>
+    <div class="cat-chip" onclick="filterGenre(this,'Documentary')">🎥 Documentary</div>
+    <div class="cat-chip" onclick="filterGenre(this,'Bengali')">🇧🇩 Bengali</div>
+  </div>
+</section>
+
+<!-- TRENDING -->
+<section style="padding-top:0">
+  <div class="section-header">
+    <h2 class="section-title">🔥 Trending <span>Now</span></h2>
+    <a class="section-link" onclick="showPage('movies')">View All →</a>
+  </div>
+  <div class="cards-row" id="trendingGrid">
+    <!-- JS rendered -->
+  </div>
+</section>
+
+<!-- NEW RELEASES (wide) -->
+<section style="padding-top:0">
+  <div class="section-header">
+    <h2 class="section-title">✨ New <span>Releases</span></h2>
+    <a class="section-link" onclick="showPage('movies')">View All →</a>
+  </div>
+  <div class="featured-row" id="newReleasesGrid">
+    <!-- JS rendered -->
+  </div>
+</section>
+
+<!-- UPLOAD SECTION -->
+<section class="upload-section">
+  <div class="section-header" style="margin-bottom:30px">
+    <h2 class="section-title">📤 Share Your <span>Content</span></h2>
+    <span style="color:var(--text3);font-size:13px">Members can upload movies & trailers</span>
+  </div>
+  <div class="upload-inner">
+    <div>
+      <div class="upload-zone" id="dropZone" onclick="triggerFileInput()" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFile(event)">
+        <span class="upload-icon">🎬</span>
+        <div class="upload-title">Drop Your Video Here</div>
+        <p class="upload-desc">Drag & drop your movie file or click to browse</p>
+        <div class="upload-formats">MP4 · MKV · AVI · MOV · WebM — Max 50GB</div>
+        <button class="btn btn-primary" onclick="event.stopPropagation();triggerFileInput()">Browse File</button>
+        <input type="file" id="fileInput" accept="video/*" style="display:none" onchange="fileSelected(this)">
+        <div class="upload-progress" id="uploadProgress">
+          <div class="progress-label"><span id="progressFilename">uploading...</span><span id="progressPct">0%</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-label" style="justify-content:flex-end"><span id="progressSpeed" style="color:var(--accent)"></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="upload-form">
+      <div class="form-group">
+        <label class="form-label">Movie / Video Title *</label>
+        <input type="text" class="form-input" placeholder="e.g. Interstellar (2014)" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select class="form-select">
+            <option>🎬 Movie</option>
+            <option>📺 TV Series</option>
+            <option>🎞 Trailer</option>
+            <option>🎭 Short Film</option>
+            <option>🎥 Documentary</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Genre</label>
+          <select class="form-select">
+            <option>Action</option><option>Drama</option><option>Sci-Fi</option>
+            <option>Horror</option><option>Comedy</option><option>Thriller</option>
+            <option>Romance</option><option>Animation</option><option>Documentary</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Year</label>
+          <input type="number" class="form-input" placeholder="2024" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Language</label>
+          <select class="form-select">
+            <option>English</option><option>Bengali</option><option>Hindi</option>
+            <option>French</option><option>Spanish</option><option>Korean</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" placeholder="Brief synopsis of the movie..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Thumbnail URL (optional)</label>
+        <input type="text" class="form-input" placeholder="https://..." />
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px" onclick="submitUpload()">
+        🚀 Upload to Movie Night
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY UPLOADS -->
+<section>
+  <div class="section-header">
+    <h2 class="section-title">👥 Community <span>Uploads</span></h2>
+    <a class="section-link" onclick="showPage('community')">View All →</a>
+  </div>
+  <div class="featured-row" id="communityGrid">
+    <!-- JS rendered -->
+  </div>
+</section>
+
+</div><!-- end page-home -->
+
+<!-- ═══ MOVIES PAGE ═══ -->
+<div id="page-movies" style="display:none">
+  <section>
+    <div class="section-header">
+      <h2 class="section-title">🎬 All <span>Movies</span></h2>
+      <div style="display:flex;gap:10px">
+        <select class="form-select" style="width:auto" onchange="sortMovies(this.value)">
+          <option value="popular">Sort: Popular</option>
+          <option value="newest">Sort: Newest</option>
+          <option value="rating">Sort: Rating</option>
+          <option value="az">Sort: A–Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="cards-row" id="allMoviesGrid"></div>
+  </section>
+</div>
+
+<!-- ═══ SERIES PAGE ═══ -->
+<div id="page-series" style="display:none">
+  <section>
+    <div class="section-header">
+      <h2 class="section-title">📺 TV <span>Series</span></h2>
+    </div>
+    <div class="cards-row" id="seriesGrid"></div>
+  </section>
+</div>
+
+<!-- ═══ TRAILERS PAGE ═══ -->
+<div id="page-trailers" style="display:none">
+  <section>
+    <div class="section-header">
+      <h2 class="section-title">🎞 Latest <span>Trailers</span></h2>
+    </div>
+    <div class="featured-row" id="trailersGrid"></div>
+  </section>
+</div>
+
+<!-- ═══ COMMUNITY PAGE ═══ -->
+<div id="page-community" style="display:none">
+  <section>
+    <div class="section-header">
+      <h2 class="section-title">👥 Community <span>Hub</span></h2>
+    </div>
+    <div class="featured-row" id="communityPageGrid"></div>
+  </section>
+</div>
+
+</main>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="nav-logo">
+        <div class="nav-logo-icon">🎬</div>
+        <span class="nav-logo-text">Movie<span style="color:var(--accent)">Night</span></span>
+      </div>
+      <p>Your ultimate destination for movies, trailers, and community content. Stream, upload, and discover cinema from around the world — protected by enterprise-grade security.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Navigate</div>
+      <ul class="footer-links">
+        <li><a onclick="showPage('home')">Home</a></li>
+        <li><a onclick="showPage('movies')">Movies</a></li>
+        <li><a onclick="showPage('series')">TV Series</a></li>
+        <li><a onclick="showPage('trailers')">Trailers</a></li>
+        <li><a onclick="showPage('community')">Community</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Account</div>
+      <ul class="footer-links">
+        <li><a onclick="openSidebar()">My Profile</a></li>
+        <li><a onclick="openSidebar()">My Uploads</a></li>
+        <li><a onclick="openSidebar()">Watchlist</a></li>
+        <li><a onclick="openSidebar()">Download History</a></li>
+        <li><a onclick="openModal('settingsModal')">Settings</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Legal</div>
+      <ul class="footer-links">
+        <li><a>Privacy Policy</a></li>
+        <li><a>Terms of Service</a></li>
+        <li><a>DMCA Policy</a></li>
+        <li><a>Cookie Policy</a></li>
+        <li><a>Contact Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <hr class="footer-divider">
+  <div class="footer-bottom">
+    <p>© 2024 Movie Night. All rights reserved. Protected by AES-256 encryption & DDoS shield.</p>
+    <div class="footer-socials">
+      <div class="social-btn" title="Facebook">f</div>
+      <div class="social-btn" title="Twitter">𝕏</div>
+      <div class="social-btn" title="YouTube">▶</div>
+      <div class="social-btn" title="Discord">⌨</div>
+      <div class="social-btn" title="Instagram">📷</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ─── VIDEO PLAYER MODAL ─── -->
+<div class="modal-overlay" id="playerModal">
+  <div class="modal player-modal">
+    <div class="modal-header">
+      <div class="modal-title" id="playerTitle">Now Playing</div>
+      <button class="modal-close" onclick="closeModal('playerModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="player-video">
+        <div class="player-placeholder">
+          <div class="player-play-btn" onclick="togglePlay(this)">▶</div>
+          <p style="color:var(--text3);font-size:13px" id="playerSubtitle">Click play to start streaming</p>
+        </div>
+      </div>
+      <div class="player-controls">
+        <button class="player-ctrl-btn" title="Rewind">⏮</button>
+        <button class="player-ctrl-btn" onclick="togglePlay(this)" title="Play/Pause">▶</button>
+        <button class="player-ctrl-btn" title="Fast Forward">⏭</button>
+        <div class="player-progress" onclick="seekVideo(event)">
+          <div class="player-progress-fill" id="progressBar"></div>
+        </div>
+        <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text3);white-space:nowrap" id="timeDisplay">0:00 / 2:46:00</span>
+        <button class="player-ctrl-btn" title="Volume">🔊</button>
+        <button class="player-ctrl-btn" title="Subtitles">CC</button>
+        <button class="player-ctrl-btn" title="Quality">HD</button>
+        <button class="player-ctrl-btn" title="Fullscreen">⛶</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div>
+          <div style="font-weight:600;margin-bottom:4px" id="playerInfo">Dune: Part Two</div>
+          <div style="color:var(--text3);font-size:13px">2024 · 2h 46m · Sci-Fi · 4K HDR</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost" onclick="downloadContent('current')">⬇ Download</button>
+          <button class="btn btn-outline" onclick="addToWatchlist()">🔖 Watchlist</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── UPLOAD MODAL ─── -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Upload Content</div>
+      <button class="modal-close" onclick="closeModal('uploadModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <button class="modal-tab active" onclick="switchTab('movie')">🎬 Movie</button>
+        <button class="modal-tab" onclick="switchTab('trailer')">🎞 Trailer</button>
+        <button class="modal-tab" onclick="switchTab('series')">📺 Series</button>
+      </div>
+      <div class="upload-zone" style="padding:32px;margin-bottom:16px" onclick="triggerFileInput2()">
+        <span class="upload-icon" style="font-size:36px">📁</span>
+        <div class="upload-title" style="font-size:18px">Select Video File</div>
+        <p class="upload-desc">MP4, MKV, AVI, MOV, WebM up to 50GB</p>
+        <input type="file" id="fileInput2" accept="video/*" style="display:none" onchange="fileSelected2(this)">
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label class="form-label">Title *</label>
+        <input type="text" class="form-input" id="uploadTitle" placeholder="Movie title..." />
+      </div>
+      <div class="form-row" style="margin-bottom:12px">
+        <div class="form-group">
+          <label class="form-label">Genre</label>
+          <select class="form-select">
+            <option>Action</option><option>Drama</option><option>Sci-Fi</option><option>Horror</option><option>Comedy</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Quality</label>
+          <select class="form-select">
+            <option>4K HDR</option><option>1080p</option><option>720p</option><option>480p</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:20px">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" placeholder="Movie synopsis..."></textarea>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px" onclick="submitUpload()">
+        🚀 Upload Now
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SETTINGS MODAL ─── -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ Settings</div>
+      <button class="modal-close" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div style="background:var(--surface);border-radius:var(--radius-sm);padding:16px">
+          <div style="font-weight:600;margin-bottom:12px">🎬 Playback</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <span style="color:var(--text2);font-size:14px">Default Quality</span>
+            <select class="form-select" style="width:auto"><option>Auto</option><option>4K</option><option>1080p</option><option>720p</option></select>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="color:var(--text2);font-size:14px">Autoplay Next</span>
+            <div style="width:44px;height:24px;background:var(--accent);border-radius:12px;position:relative;cursor:pointer"><div style="width:20px;height:20px;background:#000;border-radius:50%;position:absolute;right:2px;top:2px;transition:all 0.2s"></div></div>
+          </div>
+        </div>
+        <div style="background:var(--surface);border-radius:var(--radius-sm);padding:16px">
+          <div style="font-weight:600;margin-bottom:12px">🔐 Privacy & Security</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <span style="color:var(--text2);font-size:14px">Two-Factor Auth</span>
+            <div style="width:44px;height:24px;background:var(--surface2);border-radius:12px;position:relative;cursor:pointer;border:1px solid var(--border)"><div style="width:20px;height:20px;background:var(--text3);border-radius:50%;position:absolute;left:2px;top:1px"></div></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="color:var(--text2);font-size:14px">Download with VPN</span>
+            <div style="width:44px;height:24px;background:var(--accent);border-radius:12px;position:relative;cursor:pointer"><div style="width:20px;height:20px;background:#000;border-radius:50%;position:absolute;right:2px;top:2px"></div></div>
+          </div>
+        </div>
+        <div style="background:var(--surface);border-radius:var(--radius-sm);padding:16px">
+          <div style="font-weight:600;margin-bottom:12px">🛡️ Firewall Status</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--text3)">DDoS Protection</span><span style="color:var(--green)">✓ Active</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--text3)">Malware Scanner</span><span style="color:var(--green)">✓ Active</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--text3)">Content Encryption</span><span style="color:var(--green)">✓ AES-256</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--text3)">Rate Limiting</span><span style="color:var(--green)">✓ Active</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--text3)">SSL/TLS</span><span style="color:var(--green)">✓ TLS 1.3</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SIDEBAR ─── -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-profile">
+      <div class="sidebar-avatar">MN</div>
+      <div>
+        <div class="sidebar-name">Movie Night User</div>
+        <div class="sidebar-role">⭐ Premium Member</div>
+      </div>
+    </div>
+    <button class="modal-close" onclick="closeSidebar()">✕</button>
+  </div>
+  <div class="sidebar-body">
+    <div class="sidebar-section-title">My Content</div>
+    <div class="sidebar-menu">
+      <div class="sidebar-menu-item"><span class="icon">🎬</span> My Uploads <span style="margin-left:auto;background:var(--accent);color:#000;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px">12</span></div>
+      <div class="sidebar-menu-item"><span class="icon">❤️</span> Watchlist <span style="margin-left:auto;color:var(--text3);font-size:12px">34</span></div>
+      <div class="sidebar-menu-item"><span class="icon">📥</span> Downloads <span style="margin-left:auto;color:var(--text3);font-size:12px">8</span></div>
+      <div class="sidebar-menu-item"><span class="icon">📜</span> Watch History</div>
+    </div>
+    <div class="sidebar-section-title">Account</div>
+    <div class="sidebar-menu">
+      <div class="sidebar-menu-item"><span class="icon">👤</span> Edit Profile</div>
+      <div class="sidebar-menu-item"><span class="icon">🔔</span> Notifications</div>
+      <div class="sidebar-menu-item"><span class="icon">⚙️</span> Settings</div>
+      <div class="sidebar-menu-item" style="color:var(--red)"><span class="icon">🚪</span> Sign Out</div>
+    </div>
+    <div style="background:var(--accent-dim);border:1px solid rgba(232,184,75,0.2);border-radius:var(--radius-sm);padding:16px;margin-top:16px">
+      <div style="font-weight:700;margin-bottom:4px;color:var(--accent)">⬆ Storage Used</div>
+      <div class="progress-bar" style="margin:10px 0"><div class="progress-fill" style="width:62%"></div></div>
+      <div style="font-size:12px;color:var(--text3);display:flex;justify-content:space-between"><span>31 GB used</span><span>50 GB total</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TOAST ─── -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✅</span>
+  <span class="toast-text" id="toastText">Action completed</span>
+  <span class="toast-close" onclick="hideToast()">✕</span>
+</div>
+
+<!-- ─── SCRIPT ─── -->
+<script>
+// ─── DATA ───
+const movies = [
+  { id:1, title:'Dune: Part Two', year:2024, genre:'Sci-Fi', rating:8.8, views:'24M', thumb:'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=400&q=80', badge:'4K', type:'movie', uploader:'Admin', desc:'Paul Atreides unites with the Fremen on a path of revenge.' },
+  { id:2, title:'Oppenheimer', year:2023, genre:'Drama', rating:8.9, views:'31M', thumb:'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&q=80', badge:'HD', type:'movie', uploader:'Admin', desc:'The story of American scientist J. Robert Oppenheimer.' },
+  { id:3, title:'Poor Things', year:2023, genre:'Drama', rating:7.9, views:'9M', thumb:'https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=400&q=80', badge:'NEW', type:'movie', uploader:'Sarah K.', desc:'A young woman brought back to life embarks on an adventure.' },
+  { id:4, title:'Past Lives', year:2023, genre:'Romance', rating:8.0, views:'7M', thumb:'https://images.unsplash.com/photo-1533488765986-dfa2a9939acd?w=400&q=80', badge:'HD', type:'movie', uploader:'Admin', desc:'Two childhood sweethearts separated across decades.' },
+  { id:5, title:'Killers of the Flower Moon', year:2023, genre:'Drama', rating:7.6, views:'11M', thumb:'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?w=400&q=80', badge:'4K', type:'movie', uploader:'Admin', desc:'Members of the Osage Nation are murdered in the 1920s.' },
+  { id:6, title:'The Zone of Interest', year:2023, genre:'Drama', rating:7.4, views:'5M', thumb:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80', badge:'HD', type:'movie', uploader:'UserX', desc:'A Holocaust story told through the perpetrators eyes.' },
+  { id:7, title:'Saltburn', year:2023, genre:'Thriller', rating:7.0, views:'14M', thumb:'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=400&q=80', badge:'NEW', type:'movie', uploader:'MK Films', desc:'A young Oxford student visits his rich classmates estate.' },
+  { id:8, title:'The Holdovers', year:2023, genre:'Comedy', rating:7.9, views:'8M', thumb:'https://images.unsplash.com/photo-1543584756-8f3a1b1c8cdb?w=400&q=80', badge:'HD', type:'movie', uploader:'Admin', desc:'A cantankerous teacher stays behind at school over Christmas.' },
+  { id:9, title:'Mission Impossible 8', year:2024, genre:'Action', rating:7.7, views:'20M', thumb:'https://images.unsplash.com/photo-1535016120720-40c646be5580?w=400&q=80', badge:'4K', type:'movie', uploader:'Admin', desc:'Ethan Hunt and his team face off against a new threat.' },
+  { id:10, title:'Alien: Romulus', year:2024, genre:'Sci-Fi', rating:7.3, views:'16M', thumb:'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=400&q=80', badge:'NEW', type:'movie', uploader:'Admin', desc:'A group of young colonizers face the ultimate life form.' },
+  { id:11, title:'Inside Out 2', year:2024, genre:'Animation', rating:7.9, views:'40M', thumb:'https://images.unsplash.com/photo-1534802046520-4f27db7f3ae5?w=400&q=80', badge:'4K', type:'movie', uploader:'Admin', desc:'Riley enters adolescence and a new emotion arrives.' },
+  { id:12, title:'Challengers', year:2024, genre:'Drama', rating:7.7, views:'11M', thumb:'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400&q=80', badge:'HD', type:'movie', uploader:'Community', desc:'A tennis prodigy turned coach plays against the man she once loved.' },
+];
+
+const trailers = [
+  { id:101, title:'Gladiator II — Official Trailer', year:2024, genre:'Action', rating:8.5, views:'89M', thumb:'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&q=80', uploader:'Admin', desc:'Return to the Colosseum. Ridley Scott epic sequel drops 2024.' },
+  { id:102, title:'Wicked — Teaser Trailer', year:2024, genre:'Musical', rating:7.9, views:'62M', thumb:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80', uploader:'Admin', desc:'The untold story of the witches of Oz.' },
+  { id:103, title:'Joker: Folie à Deux — Trailer', year:2024, genre:'Drama', rating:7.5, views:'45M', thumb:'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600&q=80', uploader:'Admin', desc:'Arthur Fleck meets Harley Quinn in Arkham State Hospital.' },
+];
+
+const series = [
+  { id:201, title:'House of the Dragon S2', year:2024, genre:'Drama', rating:8.4, views:'55M', thumb:'https://images.unsplash.com/photo-1555680202-c86f0e12f086?w=400&q=80', badge:'4K', type:'series', uploader:'Admin', desc:'The Targaryen civil war escalates.' },
+  { id:202, title:'The Bear S3', year:2024, genre:'Drama', rating:9.0, views:'30M', thumb:'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&q=80', badge:'HD', type:'series', uploader:'Admin', desc:'Carmen fights to keep his restaurant alive.' },
+  { id:203, title:'Shogun', year:2024, genre:'Drama', rating:8.6, views:'22M', thumb:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=400&q=80', badge:'NEW', type:'series', uploader:'Admin', desc:'A shipwrecked English sailor in feudal Japan.' },
+  { id:204, title:'Fallout S1', year:2024, genre:'Sci-Fi', rating:8.5, views:'44M', thumb:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80', badge:'4K', type:'series', uploader:'Admin', desc:'A rich girl heads into the wasteland in search of her father.' },
+];
+
+const community = [
+  { id:301, title:'Monpura (2009)', year:2009, genre:'Bengali', rating:8.2, views:'2M', thumb:'https://images.unsplash.com/photo-1533488765986-dfa2a9939acd?w=600&q=80', uploader:'Rahim BD', desc:'A timeless Bangladeshi romance set on a river island.' },
+  { id:302, title:'Aynabaji (2016)', year:2016, genre:'Bengali', rating:8.0, views:'1.8M', thumb:'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600&q=80', uploader:'Dhaka Films', desc:'An actor who plays others gets tangled in his own roles.' },
+  { id:303, title:'Debi (2018)', year:2018, genre:'Bengali', rating:7.6, views:'1.2M', thumb:'https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=600&q=80', uploader:'BD Cinema', desc:'A supernatural thriller based on Humayun Ahmed novel.' },
+];
+
+// ─── RENDER ───
+function renderMovieCard(m) {
+  const badgeClass = m.badge === 'NEW' ? 'new' : m.badge === 'HD' || m.badge === '4K' ? 'hd' : '';
+  return `
+    <div class="card" onclick="openPlayer('${m.title}')">
+      <div class="card-thumb">
+        <img src="${m.thumb}" alt="${m.title}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&q=80'">
+        <div class="card-badge ${badgeClass}">${m.badge||'HD'}</div>
+        <div class="card-overlay">
+          <div class="card-play-btn">▶</div>
+          <div class="card-actions-overlay">
+            <div class="card-action-mini" onclick="event.stopPropagation();addToWatchlist()">+ List</div>
+            <div class="card-action-mini" onclick="event.stopPropagation();downloadContent('${m.title}')">⬇</div>
+          </div>
+        </div>
+      </div>
+      <div class="card-info">
+        <div class="card-title">${m.title}</div>
+        <div class="card-sub">
+          <span class="card-rating">⭐ ${m.rating}</span>
+          <span class="hero-dot"></span>
+          <span>${m.year}</span>
+          <span class="hero-dot"></span>
+          <span>${m.genre}</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderFeaturedCard(m) {
+  return `
+    <div class="featured-card" onclick="openPlayer('${m.title}')">
+      <div class="featured-thumb">
+        <img src="${m.thumb}" alt="${m.title}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600&q=80'">
+        <div class="featured-thumb-overlay"><div class="play-circle">▶</div></div>
+      </div>
+      <div class="featured-info">
+        <div class="featured-title">${m.title}</div>
+        <div class="featured-meta">
+          <span style="color:var(--accent)">⭐ ${m.rating}</span>
+          <span>${m.year}</span>
+          <span class="hero-dot" style="display:inline-block"></span>
+          <span>${m.genre}</span>
+          <span class="hero-dot" style="display:inline-block"></span>
+          <span>👁 ${m.views}</span>
+        </div>
+        <div class="featured-desc">${m.desc}</div>
+        <div class="featured-footer">
+          <div class="uploader-info">
+            <div class="uploader-avatar" style="background:linear-gradient(135deg,var(--accent),var(--blue))">${m.uploader[0]}</div>
+            <span>by ${m.uploader}</span>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost" style="padding:5px 10px;font-size:12px" onclick="event.stopPropagation();downloadContent('${m.title}')">⬇</button>
+            <button class="btn btn-outline" style="padding:5px 10px;font-size:12px" onclick="event.stopPropagation();addToWatchlist()">+ List</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function initGrids() {
+  document.getElementById('trendingGrid').innerHTML = movies.slice(0,8).map(renderMovieCard).join('');
+  document.getElementById('newReleasesGrid').innerHTML = movies.slice(0,4).map(renderFeaturedCard).join('');
+  document.getElementById('communityGrid').innerHTML = community.map(renderFeaturedCard).join('');
+  document.getElementById('allMoviesGrid').innerHTML = movies.map(renderMovieCard).join('');
+  document.getElementById('seriesGrid').innerHTML = series.map(renderMovieCard).join('');
+  document.getElementById('trailersGrid').innerHTML = trailers.map(renderFeaturedCard).join('');
+  document.getElementById('communityPageGrid').innerHTML = community.concat(movies.slice(6)).map(renderFeaturedCard).join('');
+}
+
+// ─── NAVIGATION ───
+function showPage(page) {
+  ['home','movies','series','trailers','community'].forEach(p => {
+    document.getElementById('page-'+p).style.display = p === page ? 'block' : 'none';
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function setActive(el) {
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ─── MODALS ───
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function openPlayer(title) {
+  document.getElementById('playerTitle').textContent = '▶ ' + title;
+  document.getElementById('playerInfo').textContent = title;
+  openModal('playerModal');
+}
+
+function openUploadModal() { openModal('uploadModal'); }
+
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if(e.target === overlay) { overlay.classList.remove('open'); document.body.style.overflow = ''; }
+  });
+});
+
+// ─── PLAYER ───
+let playing = false;
+function togglePlay(btn) {
+  playing = !playing;
+  document.querySelectorAll('.player-ctrl-btn').forEach(b => { if(b.title==='Play/Pause') b.textContent = playing ? '⏸' : '▶'; });
+  document.querySelector('.player-play-btn').textContent = playing ? '⏸' : '▶';
+  if(playing) animateProgress();
+}
+
+let progressInterval;
+function animateProgress() {
+  clearInterval(progressInterval);
+  let pct = 35;
+  progressInterval = setInterval(() => {
+    pct = Math.min(pct + 0.05, 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+    const mins = Math.floor(pct * 166 / 100);
+    const secs = Math.floor((pct * 166 * 60 / 100) % 60);
+    document.getElementById('timeDisplay').textContent = `${Math.floor(mins/60)}:${String(mins%60).padStart(2,'0')} / 2:46:00`;
+    if(pct >= 100) clearInterval(progressInterval);
+  }, 300);
+}
+
+function seekVideo(e) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const pct = ((e.clientX - rect.left) / rect.width) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ─── SIDEBAR ───
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebarOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ─── DROPDOWN ───
+function toggleDropdown() {
+  document.getElementById('userDropdown').classList.toggle('open');
+}
+
+document.addEventListener('click', e => {
+  const dd = document.getElementById('userDropdown');
+  if(!dd.contains(e.target)) dd.classList.remove('open');
+});
+
+// ─── TOAST ───
+let toastTimer;
+function showToast(text, icon='✅') {
+  clearTimeout(toastTimer);
+  document.getElementById('toastText').textContent = text;
+  document.getElementById('toastIcon').textContent = icon;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+function hideToast() { document.getElementById('toast').classList.remove('show'); }
+
+// ─── ACTIONS ───
+function addToWatchlist(el) {
+  if(el) el.style.color = 'var(--accent)';
+  showToast('Added to your Watchlist!', '🔖');
+}
+
+function downloadContent(title) {
+  showToast(`Downloading "${title || 'content'}"...`, '⬇');
+  setTimeout(() => showToast('Download complete!', '✅'), 2500);
+}
+
+function filterGenre(el, genre) {
+  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  const filtered = genre === 'All' ? movies : movies.filter(m => m.genre === genre);
+  const grid = document.getElementById('trendingGrid');
+  grid.style.opacity = '0';
+  setTimeout(() => {
+    grid.innerHTML = (filtered.length ? filtered : movies).map(renderMovieCard).join('');
+    grid.style.opacity = '1';
+  }, 200);
+}
+
+function handleSearch(val) {
+  if(!val.trim()) return;
+  const filtered = movies.filter(m => m.title.toLowerCase().includes(val.toLowerCase()) || m.genre.toLowerCase().includes(val.toLowerCase()));
+  document.getElementById('trendingGrid').innerHTML = (filtered.length ? filtered : movies).map(renderMovieCard).join('');
+}
+
+function sortMovies(by) {
+  let sorted = [...movies];
+  if(by === 'newest') sorted.sort((a,b) => b.year - a.year);
+  else if(by === 'rating') sorted.sort((a,b) => b.rating - a.rating);
+  else if(by === 'az') sorted.sort((a,b) => a.title.localeCompare(b.title));
+  document.getElementById('allMoviesGrid').innerHTML = sorted.map(renderMovieCard).join('');
+}
+
+// ─── UPLOAD ───
+function triggerFileInput() { document.getElementById('fileInput').click(); }
+function triggerFileInput2() { document.getElementById('fileInput2').click(); }
+
+function fileSelected(input) {
+  if(input.files[0]) simulateUpload(input.files[0].name, 'uploadProgress');
+}
+
+function fileSelected2(input) {
+  if(input.files[0]) { closeModal('uploadModal'); simulateUpload(input.files[0].name, null); }
+}
+
+function simulateUpload(name, progressId) {
+  const prog = document.getElementById(progressId || 'uploadProgress');
+  if(prog) { prog.classList.add('visible'); }
+  document.getElementById('progressFilename').textContent = name;
+  let pct = 0;
+  const fill = document.getElementById('progressFill');
+  const pctEl = document.getElementById('progressPct');
+  const speedEl = document.getElementById('progressSpeed');
+  showToast('Upload started: ' + name, '⬆');
+  const interval = setInterval(() => {
+    pct += Math.random() * 4 + 1;
+    if(pct >= 100) { pct = 100; clearInterval(interval); showToast('Upload complete! 🎉', '✅'); }
+    if(fill) fill.style.width = pct + '%';
+    if(pctEl) pctEl.textContent = Math.floor(pct) + '%';
+    const speed = (Math.random() * 8 + 2).toFixed(1);
+    if(speedEl) speedEl.textContent = speed + ' MB/s';
+  }, 200);
+}
+
+function submitUpload() {
+  const title = document.getElementById('uploadTitle')?.value || document.querySelector('.upload-form .form-input')?.value || 'New Movie';
+  if(title.trim()) { showToast('Processing: ' + title, '🎬'); closeModal('uploadModal'); }
+  else showToast('Please enter a title first.', '⚠️');
+}
+
+function switchTab(type) {
+  document.querySelectorAll('.modal-tab').forEach((t,i) => {
+    t.classList.toggle('active', ['movie','trailer','series'][i] === type);
+  });
+}
+
+// ─── DRAG DROP ───
+function dragOver(e) { e.preventDefault(); document.getElementById('dropZone').classList.add('drag-over'); }
+function dragLeave() { document.getElementById('dropZone').classList.remove('drag-over'); }
+function dropFile(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('drag-over');
+  if(e.dataTransfer.files[0]) simulateUpload(e.dataTransfer.files[0].name, 'uploadProgress');
+}
+
+// ─── STATS COUNTER ───
+function animateCounter(el, target, suffix='') {
+  let current = 0;
+  const step = Math.ceil(target / 60);
+  const interval = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = current.toLocaleString() + suffix;
+    if(current >= target) clearInterval(interval);
+  }, 30);
+}
+
+// ─── INIT ───
+document.addEventListener('DOMContentLoaded', () => {
+  initGrids();
+  setTimeout(() => {
+    animateCounter(document.getElementById('stat1'), 12847);
+    animateCounter(document.getElementById('stat2'), 284932);
+    animateCounter(document.getElementById('stat3'), 94213);
+    animateCounter(document.getElementById('stat4'), 48, 'TB');
+  }, 600);
+  setTimeout(() => showToast('Welcome to Movie Night! 🎬', '🍿'), 1500);
+});
+</script>
+</body>
+</html>
