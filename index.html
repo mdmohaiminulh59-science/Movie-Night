@@ -188,15 +188,16 @@ nav {
 
 .btn-outline {
   background: transparent;
-  color: var(--accent);
-  border: 1px solid var(--accent);
+  color: white;
+  border: 1px solid white;
 }
 .btn-outline:hover { background: var(--accent-dim); }
 
 .avatar {
   width: 36px; height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent), var(--blue));
+  /* background: linear-gradient(135deg, var(--accent), var(--blue)); */
+  background: white;
   display: flex; align-items: center; justify-content: center;
   font-weight: 700;
   font-size: 14px;
@@ -1267,6 +1268,12 @@ footer {
   justify-content: space-between;
 }
 
+#logo-img {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  border-radius: 50%;
+}
+
 .sidebar-profile {
   display: flex;
   align-items: center;
@@ -1348,6 +1355,8 @@ footer {
   width: 0%;
   transition: width 0.3s;
 }
+
+
 
 .progress-label {
   font-size: 12px;
@@ -1449,6 +1458,13 @@ footer {
 .dropdown-item.danger:hover { background: rgba(232,75,75,0.1); }
 
 .hr { border: none; border-top: 1px solid var(--border); margin: 6px 0; }
+
+.span-title {
+  background: red;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent; 
+}
+
 </style>
 </head>
 <body>
@@ -1456,8 +1472,8 @@ footer {
 <!-- ─── NAVBAR ─── -->
 <nav>
   <a class="nav-logo" onclick="showPage('home')">
-    <div class="nav-logo-icon">🎬</div>
-    <span class="nav-logo-text">Movie<span>Night</span></span>
+    <img id="logo-img" src="./logo.png" alt="MovieNight Logo">
+    <span class="nav-logo-text">Movie<span class="span-title">Night</span></span>
   </a>
 
   <ul class="nav-links">
